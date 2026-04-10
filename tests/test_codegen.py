@@ -219,3 +219,16 @@ def test_valid_syntax_after_transform():
     )
     result = transform(source)
     cst.parse_module(result)  # raises if invalid
+
+
+def test_annotations_stripped_to_base_type():
+    source = _src(
+        "from typing import Annotated",
+        "from refined_py import Gt",
+        "",
+        "def f(x: Annotated[int, Gt(0)]) -> int:",
+        "    return x",
+    )
+    result = transform(source)
+    assert "def f(x: int) -> int:" in result
+    assert "x: Annotated" not in result

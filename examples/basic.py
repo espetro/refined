@@ -12,12 +12,14 @@ def double(x: PositiveInt) -> int:
     return x * 2
 
 
-# Should pass
-print(f"double(5) = {double(5)}")
-
-# Should raise
-try:
-    double(-1)
-    print("ERROR: double(-1) should have raised!")
-except Exception as e:
-    print(f"double(-1) correctly raised: {type(e).__name__}")
+if __debug__:
+    print(f"double(5) = {double(5)}")
+    try:
+        double(-1)
+        print("ERROR: double(-1) should have raised!")
+    except Exception as e:
+        print(f"double(-1) correctly raised: {type(e).__name__}")
+else:
+    print("Running with -O: @refine is no-op")
+    print(f"double(5) = {double(5)}")
+    print(f"double(-1) = {double(-1)}")

@@ -142,10 +142,13 @@ class _RefineTransformer(cst.CSTTransformer):
         self, original_node: cst.FunctionDef, updated_node: cst.FunctionDef
     ) -> cst.FunctionDef:
         guards = self._guards_for_function(updated_node)
-        if not guards:
-            return updated_node
+        new_params = self._strip_annotated_params(updated_node.params)
+        node = updated_node.with_changes(params=new_params)
 
-        body = updated_node.body
+        if not guards:
+            return node
+
+        body = node.body
         if isinstance(body, cst.SimpleStatementSuite):
             # Convert to IndentedBlock so we can inject guards
             new_body = cst.IndentedBlock(
@@ -157,13 +160,36 @@ class _RefineTransformer(cst.CSTTransformer):
                 ),
             )
             new_body = new_body.with_changes(body=guards + list(new_body.body))
-            return updated_node.with_changes(body=new_body)
+            return node.with_changes(body=new_body)
 
         if isinstance(body, cst.IndentedBlock):
             new_body = body.with_changes(body=tuple(guards) + body.body)
-            return updated_node.with_changes(body=new_body)
+            return node.with_changes(body=new_body)
 
-        return updated_node
+        return node
+
+    def _strip_annotated_params(self, params: cst.Parameters) -> cst.Parameters:
+        return params.with_changes(
+            posonly_params=[self._strip_annotated_param(p) for p in params.posonly_params],
+            params=[self._strip_annotated_param(p) for p in params.params],
+            kwonly_params=[self._strip_annotated_param(p) for p in params.kwonly_params],
+            star_arg=self._strip_annotated_param(params.star_arg)
+            if isinstance(params.star_arg, cst.Param)
+            else params.star_arg,
+            star_kwarg=self._strip_annotated_param(params.star_kwarg)
+            if isinstance(params.star_kwarg, cst.Param)
+            else params.star_kwarg,
+        )
+
+    def _strip_annotated_param(self, param: cst.Param) -> cst.Param:
+        ann = self._is_annotated(param.annotation)
+        if ann is None:
+            return param
+        slices = ann.slice
+        if not slices:
+            return param
+        base_type = slices[0].slice.value
+        return param.with_changes(annotation=cst.Annotation(annotation=base_type))
 
     def leave_Module(self, original_node: cst.Module, updated_node: cst.Module) -> cst.Module:
         body = list(updated_node.body)

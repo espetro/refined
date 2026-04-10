@@ -23,7 +23,7 @@ from refined_py import (
     refine_dataclass,
 )
 
-PROJECT_ROOT = Path("/Users/joaquin.terrasamoya/Documents/prjcts/_own/refined")
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 
 PositiveInt = Annotated[int, Gt(0)]

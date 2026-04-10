@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+PASS=0
+FAIL=0
+
+check() {
+    local name="$1"
+    shift
+    if "$@" > /dev/null 2>&1; then
+        echo "[x] $name"
+        PASS=$((PASS + 1))
+    else
+        echo "[-] $name"
+        echo "  > WARNING: $("$@" 2>&1 | head -5)"
+        FAIL=$((FAIL + 1))
+    fi
+}
+
+echo "=== validate ==="
+check "formatter" ruff format --check .
+check "linter" ruff check .
+
+echo ""
+if [ $FAIL -eq 0 ]; then
+    echo "All $PASS checks passed."
+else
+    echo "$PASS passed, $FAIL failed."
+    exit 1
+fi

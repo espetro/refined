@@ -1,0 +1,28 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "refined-py"
+version = "0.1.0"
+description = "Near-zero-overhead refinement types for Python"
+requires-python = ">=3.10"
+dependencies = ["annotated-types"]
+
+[project.optional-dependencies]
+runtime = ["beartype>=0.18"]
+codegen = ["libcst>=1.1"]
+dev = ["beartype>=0.18", "libcst>=1.1", "mypy>=1.9", "pytest", "ruff"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP"]
+
+[tool.mypy]
+plugins = ["refined_py.mypy_plugin"]
+strict = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

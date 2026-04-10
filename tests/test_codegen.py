@@ -3,7 +3,6 @@ import sys
 from pathlib import Path
 
 import libcst as cst
-import pytest
 
 from refined_py.codegen import transform
 
@@ -161,7 +160,13 @@ def test_single_line_function_converted():
 
 def test_dry_run_flag(tmp_path: Path):
     src = tmp_path / "sample.py"
-    original = "from typing import Annotated\nfrom refined_py import Gt\n\ndef f(x: Annotated[int, Gt(0)]) -> int:\n    return x\n"
+    original = (
+        "from typing import Annotated\n"
+        "from refined_py import Gt\n"
+        "\n"
+        "def f(x: Annotated[int, Gt(0)]) -> int:\n"
+        "    return x\n"
+    )
     src.write_text(original)
 
     output = subprocess.check_output(
@@ -174,7 +179,13 @@ def test_dry_run_flag(tmp_path: Path):
 
 def test_inplace_mode(tmp_path: Path):
     src = tmp_path / "sample.py"
-    original = "from typing import Annotated\nfrom refined_py import Gt\n\ndef f(x: Annotated[int, Gt(0)]) -> int:\n    return x\n"
+    original = (
+        "from typing import Annotated\n"
+        "from refined_py import Gt\n"
+        "\n"
+        "def f(x: Annotated[int, Gt(0)]) -> int:\n"
+        "    return x\n"
+    )
     src.write_text(original)
 
     subprocess.run(

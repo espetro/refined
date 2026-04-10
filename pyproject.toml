@@ -16,6 +16,7 @@ dev = ["beartype>=0.18", "libcst>=1.1", "mypy>=1.9", "pytest", "ruff"]
 
 [tool.ruff]
 line-length = 100
+exclude = ["examples/codegen_target.py"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP"]

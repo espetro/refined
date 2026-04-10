@@ -3,6 +3,7 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
+VENV_BIN=".venv/bin"
 PASS=0
 FAIL=0
 
@@ -20,8 +21,8 @@ check() {
 }
 
 echo "=== validate ==="
-check "formatter" ruff format --check .
-check "linter" ruff check .
+check "formatter" "$VENV_BIN/ruff" format --check .
+check "linter" "$VENV_BIN/ruff" check .
 
 echo ""
 if [ $FAIL -eq 0 ]; then

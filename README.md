@@ -140,9 +140,3 @@ pytest tests/ -v
 # run formatter / linter
 ./scripts/validate
 ```
-
----
-
-## License
-
-MIT
